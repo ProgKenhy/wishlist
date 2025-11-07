@@ -1,9 +1,17 @@
 from pathlib import Path
+from typing import Literal, Annotated, Any
 
-from pydantic import Field, SecretStr
+from pydantic import Field, SecretStr, AnyUrl, BeforeValidator, computed_field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
+
+def parse_cors(v: Any) -> list[str] | str:
+    if isinstance(v, str) and not v.startswith("["):
+        return [i.strip() for i in v.split(",") if i.strip()]
+    elif isinstance(v, list | str):
+        return v
+    raise ValueError(v)
 
 
 class MyBaseSettings(BaseSettings):
@@ -75,7 +83,21 @@ class AuthSettings(MyBaseSettings):
 class Settings(MyBaseSettings):
     """Конфиг приложения (общий конфиг)"""
     DEBUG: bool = Field(alias="DEBUG", default=False)
-    ENVIRONMENT: str = Field(alias="ENVIRONMENT", default="development")
+    ENVIRONMENT: Literal["development", "testing", "production"] = Field(alias="ENVIRONMENT", default="development")
+
+    FRONTEND_HOST: str = "*"
+    BACKEND_CORS_ORIGINS: Annotated[
+        list[AnyUrl] | str, BeforeValidator(parse_cors)
+    ] = []
+
+    @computed_field  # type: ignore[prop-decorator]
+    @property
+    def all_cors_origins(self) -> list[str]:
+        return [str(origin).rstrip("/") for origin in self.BACKEND_CORS_ORIGINS] + [
+            self.FRONTEND_HOST
+        ]
+
+
 
 
 settings = Settings()
