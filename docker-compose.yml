@@ -37,7 +37,7 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASS}
       MYSQL_DATABASE: ${MYSQL_NAME}
     ports:
-      - "${MYSQL_PORT}:3306"
+      - "${DOCKER_MYSQL_PORT_FORWARD:-3306}:${MYSQL_PORT:-3306}"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -53,7 +53,7 @@ services:
     container_name: ticket_redis
     restart: unless-stopped
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - "${DOCKER_REDIS_PORT_FORWARD:-6379}:${REDIS_PORT:-6379}"
     environment:
       - REDIS_PASS=${REDIS_PASS}
     volumes:
@@ -81,8 +81,8 @@ services:
       retries: 5
       start_period: 15s
     ports:
-      - "${RABBITMQ_PORT:-5672}:5672"       # брокер
-      - "15672:15672"     # веб-UI
+      - "${DOCKER_RABBITMQ_PORT_FORWARD:-5672}:${RABBITMQ_PORT:-5672}"       # брокер
+      - "${DOCKER_RABBITMQ_UI_PORT_FORWARD:-15672}:${RABBITMQ_UI_PORT:-15672}"     # веб-UI
     volumes:
       - rabbitmq_data:/var/lib/rabbitmq
     networks:
@@ -92,7 +92,7 @@ services:
     <<: *default-app
     container_name: ticket_app
     ports:
-      - "${API_PORT:-8000}:8000"
+      - "${DOCKER_API_PORT_FORWARD:-8000}:${API_PORT:-8000}"
     volumes:
       - ./src:/app/src
       - ./logs:/app/logs
