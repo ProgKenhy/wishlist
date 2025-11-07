@@ -15,7 +15,7 @@ USER python
 FROM base AS app
 COPY --chown=python:python requirements.txt ./
 RUN pip install --user --no-cache-dir -r requirements.txt
-COPY --chown=python:python . .
+COPY --chown=python:python .. .
 
 ENV PYTHONUNBUFFERED="true" \
   PYTHONPATH="." \

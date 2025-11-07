@@ -1,7 +1,7 @@
 .idea
 .venv
 __pycache__/
-.env
+backend/.env
 *.log
-.coverage
-coverage.xml
+backend/.coverage
+backend/coverage.xml
